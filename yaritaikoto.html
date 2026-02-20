@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>やりたいことリスト</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 15px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+}
+
+.input-area {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+input[type="text"] {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.add-btn {
+    background: #4CAF50;
+    color: white;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: white;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.task-text {
+    flex: 1;
+    margin: 0 8px;
+    word-break: break-word;
+}
+
+.running {
+    background: #fff3cd;
+}
+
+.controls button {
+    margin-left: 5px;
+    font-size: 12px;
+}
+
+.run-btn {
+    background: #ffc107;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>やりたいことリスト</h1>
+
+    <div class="input-area">
+        <input type="text" id="taskInput" placeholder="やりたいことを入力">
+        <button class="add-btn" onclick="addTask()">追加</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        if (task.status === "running") {
+            li.classList.add("running");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.onclick = () => completeTask(index);
+
+        const span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const runBtn = document.createElement("button");
+        runBtn.textContent = "実行中";
+        runBtn.className = "run-btn";
+        runBtn.onclick = () => toggleRunning(index);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "削除";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = () => deleteTask(index);
+
+        controls.appendChild(runBtn);
+        controls.appendChild(deleteBtn);
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(controls);
+
+        list.appendChild(li);
+    });
+}
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if (text === "") return;
+
+    tasks.push({ text: text, status: "todo" });
+    input.value = "";
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function completeTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    renderTasks();
+}
+
+function toggleRunning(index) {
+    tasks[index].status =
+        tasks[index].status === "running" ? "todo" : "running";
+    saveTasks();
+    renderTasks();
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
